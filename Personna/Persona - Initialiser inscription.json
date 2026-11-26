@@ -1,0 +1,56 @@
+{
+  "name": "Persona - Initialiser inscription",
+  "active": false,
+  "pinData": {},
+  "tags": [],
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "executionTimeout": 900,
+    "timezone": "Europe/Paris"
+  },
+  "nodes": [
+    {
+      "id": "45002ab2-fd25-54cb-afeb-2253120509d8",
+      "name": "Initialiser la base",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c672e4e6-f64b-5f81-a633-fe0e1b4e378d",
+      "name": "Créer les tables et fonctions",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "BEGIN;\nCREATE SCHEMA IF NOT EXISTS persona;\nCREATE EXTENSION IF NOT EXISTS pgcrypto;\n\nCREATE TABLE IF NOT EXISTS persona.users (\n user_id uuid PRIMARY KEY DEFAULT gen_random_uuid(), username text NOT NULL CHECK (username ~ '^[a-zA-Z0-9_-]{3,30}$'),\n email text NOT NULL UNIQUE CHECK (email=lower(email) AND length(email)<=254), email_verified_at timestamptz NOT NULL DEFAULT now(),\n consent_at timestamptz NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), interests text NOT NULL DEFAULT '',\n newsletter_time text, timezone text, frequency text CHECK (frequency IN ('daily','weekly') OR frequency IS NULL), subscribed boolean NOT NULL DEFAULT false\n);\nCREATE UNIQUE INDEX IF NOT EXISTS users_username_unique ON persona.users(lower(username));\n\nCREATE TABLE IF NOT EXISTS persona.auth_requests (\n email text PRIMARY KEY, username text, purpose text NOT NULL CHECK (purpose IN ('register','login')), request_id uuid NOT NULL UNIQUE,\n code_hash text CHECK (code_hash ~ '^[0-9a-f]{64}$'), expires_at timestamptz NOT NULL, attempts integer NOT NULL DEFAULT 0 CHECK (attempts BETWEEN 0 AND 5),\n requested_at timestamptz NOT NULL, window_start timestamptz NOT NULL, request_count integer NOT NULL CHECK (request_count BETWEEN 1 AND 3),\n consent_at timestamptz, status text NOT NULL CHECK (status IN ('pending','sent','failed','consumed','locked'))\n);\nCREATE TABLE IF NOT EXISTS persona.sessions (\n token_hash text PRIMARY KEY CHECK(token_hash ~ '^[0-9a-f]{64}$'), user_id uuid NOT NULL REFERENCES persona.users(user_id) ON DELETE CASCADE,\n created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL\n);\nDO $$ BEGIN\n IF EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='persona' AND table_name='sessions' AND column_name='session_token_hash')\n AND NOT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='persona' AND table_name='sessions' AND column_name='token_hash') THEN\n  ALTER TABLE persona.sessions RENAME COLUMN session_token_hash TO token_hash;\n END IF;\nEND $$;\nCREATE INDEX IF NOT EXISTS sessions_user_idx ON persona.sessions(user_id);\nCREATE TABLE IF NOT EXISTS persona.newsletters (\n newsletter_id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL REFERENCES persona.users(user_id) ON DELETE CASCADE,\n subject text NOT NULL, article_urls jsonb NOT NULL DEFAULT '[]'::jsonb, sent_at timestamptz NOT NULL DEFAULT now(),\n status text NOT NULL CHECK(status IN ('sent','failed')), error_message text\n);\nCREATE INDEX IF NOT EXISTS newsletters_user_sent_idx ON persona.newsletters(user_id,sent_at DESC);\n\nCREATE OR REPLACE FUNCTION persona.request_auth(p_purpose text,p_username text,p_email text)\nRETURNS TABLE(send_email boolean,request_id uuid,verification_code text) LANGUAGE plpgsql SET search_path=pg_catalog,persona,public AS $$\nDECLARE\n old persona.auth_requests%ROWTYPE;\n t timestamptz:=clock_timestamp();\n rid uuid:=gen_random_uuid();\n random_bytes bytea:=gen_random_bytes(4);\n code text;\nBEGIN\n code:=lpad((\n   (get_byte(random_bytes,0)::bigint*16777216\n   +get_byte(random_bytes,1)::bigint*65536\n   +get_byte(random_bytes,2)::bigint*256\n   +get_byte(random_bytes,3)::bigint) % 1000000\n )::text,6,'0');\n p_email:=lower(trim(p_email));\n IF p_purpose NOT IN ('register','login') OR p_email IS NULL OR length(p_email)>254\n OR p_email !~ '^[a-z0-9.!#$%&''*+/=?^_`{|}~-]+@[a-z0-9-]+(\\.[a-z0-9-]+)+$'\n OR (p_purpose='register' AND (p_username IS NULL OR p_username !~ '^[a-zA-Z0-9_-]{3,30}$')) THEN RETURN QUERY SELECT false,NULL::uuid,NULL::text; RETURN; END IF;\n IF (p_purpose='register' AND EXISTS(SELECT 1 FROM persona.users u WHERE u.email=p_email))\n OR (p_purpose='login' AND NOT EXISTS(SELECT 1 FROM persona.users u WHERE u.email=p_email)) THEN RETURN QUERY SELECT false,NULL::uuid,NULL::text; RETURN; END IF;\n PERFORM pg_advisory_xact_lock(hashtext(p_email));\n SELECT * INTO old FROM persona.auth_requests r WHERE r.email=p_email FOR UPDATE;\n IF FOUND AND (old.requested_at>t-interval '60 seconds' OR (old.window_start>t-interval '1 hour' AND old.request_count>=3)) THEN\n  RETURN QUERY SELECT false,NULL::uuid,NULL::text; RETURN;\n END IF;\n INSERT INTO persona.auth_requests AS r(email,username,purpose,request_id,code_hash,expires_at,attempts,requested_at,window_start,request_count,consent_at,status)\n VALUES(p_email,p_username,p_purpose,rid,encode(digest(code,'sha256'),'hex'),t+interval '10 minutes',0,t,t,1,CASE WHEN p_purpose='register' THEN t END,'pending')\n ON CONFLICT(email) DO UPDATE SET username=EXCLUDED.username,purpose=EXCLUDED.purpose,request_id=EXCLUDED.request_id,code_hash=EXCLUDED.code_hash,\n expires_at=EXCLUDED.expires_at,attempts=0,requested_at=t,consent_at=EXCLUDED.consent_at,status='pending',\n window_start=CASE WHEN r.window_start<=t-interval '1 hour' THEN t ELSE r.window_start END,\n request_count=CASE WHEN r.window_start<=t-interval '1 hour' THEN 1 ELSE r.request_count+1 END;\n RETURN QUERY SELECT true,rid,code;\nEND $$;\n\nCREATE OR REPLACE FUNCTION persona.auth_delivery(p_request_id uuid,p_sent boolean) RETURNS boolean\nLANGUAGE plpgsql SET search_path=pg_catalog,persona AS $$ BEGIN\n UPDATE persona.auth_requests SET status=CASE WHEN p_sent THEN 'sent' ELSE 'failed' END,code_hash=CASE WHEN p_sent THEN code_hash ELSE NULL END\n WHERE request_id=p_request_id AND status='pending'; RETURN FOUND;\nEND $$;\n\nCREATE OR REPLACE FUNCTION persona.verify_auth(p_email text,p_code text) RETURNS TABLE(result text,user_id uuid)\nLANGUAGE plpgsql SET search_path=pg_catalog,persona,public AS $$ DECLARE req persona.auth_requests%ROWTYPE; uid uuid;\nBEGIN\n SELECT * INTO req FROM persona.auth_requests r WHERE r.email=lower(trim(p_email)) FOR UPDATE;\n IF NOT FOUND OR req.status<>'sent' OR req.expires_at<=clock_timestamp() OR req.attempts>=5 THEN RETURN QUERY SELECT 'invalid',NULL::uuid; RETURN; END IF;\n IF p_code !~ '^[0-9]{6}$' OR req.code_hash IS DISTINCT FROM encode(digest(p_code,'sha256'),'hex') THEN\n  UPDATE persona.auth_requests SET attempts=attempts+1,status=CASE WHEN attempts>=4 THEN 'locked' ELSE status END,\n  code_hash=CASE WHEN attempts>=4 THEN NULL ELSE code_hash END WHERE email=req.email;\n  RETURN QUERY SELECT 'invalid',NULL::uuid; RETURN;\n END IF;\n IF req.purpose='register' THEN\n  INSERT INTO persona.users(username,email,consent_at) VALUES(req.username,req.email,req.consent_at) ON CONFLICT DO NOTHING RETURNING persona.users.user_id INTO uid;\n ELSE SELECT u.user_id INTO uid FROM persona.users u WHERE u.email=req.email; END IF;\n IF uid IS NULL THEN RETURN QUERY SELECT 'invalid',NULL::uuid; RETURN; END IF;\n UPDATE persona.auth_requests SET code_hash=NULL,status='consumed' WHERE email=req.email;\n RETURN QUERY SELECT 'verified',uid;\nEND $$;\n\nCREATE OR REPLACE FUNCTION persona.create_session(p_user_id uuid) RETURNS text\nLANGUAGE plpgsql SET search_path=pg_catalog,persona,public AS $$\nDECLARE token text:=encode(gen_random_bytes(32),'hex');\nBEGIN\n DELETE FROM persona.sessions WHERE expires_at<=clock_timestamp();\n INSERT INTO persona.sessions(token_hash,user_id,expires_at) VALUES(encode(digest(token,'sha256'),'hex'),p_user_id,clock_timestamp()+interval '24 hours');\n RETURN token;\nEND $$;\n\nCREATE OR REPLACE FUNCTION persona.session_user(p_token text) RETURNS TABLE(user_id uuid,token_hash text)\nLANGUAGE sql STABLE SET search_path=pg_catalog,persona,public AS $$\n SELECT s.user_id,s.token_hash FROM persona.sessions s\n WHERE p_token ~ '^[0-9a-f]{64}$' AND s.token_hash=encode(digest(p_token,'sha256'),'hex') AND s.expires_at>clock_timestamp() LIMIT 1\n$$;\n\nINSERT INTO persona.users(username,email,consent_at,interests,newsletter_time,timezone,frequency,subscribed)\nVALUES('test_persona','persona.test@example.com',now(),'technology, science','09:00','Europe/Paris','daily',false)\nON CONFLICT(email) DO NOTHING;\nCOMMIT;\n",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Initialiser la base": {
+      "main": [
+        [
+          {
+            "node": "Créer les tables et fonctions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

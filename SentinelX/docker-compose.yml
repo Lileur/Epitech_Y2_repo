@@ -1,0 +1,113 @@
+# ─────────────────────────────────────────────────────────────
+# Sentinel X — stack complète (rôle C : intégration)
+#
+# Services actifs : supportdesk (A) · prometheus (C) · grafana (C)
+# Section Wazuh (B) : placeholder commenté, à intégrer par le rôle B.
+#
+# Lancement :  docker compose up -d   (après avoir copié .env.example en .env)
+# URLs    :    app      http://localhost:3000
+#              prometheus http://localhost:9090
+#              grafana   http://localhost:3001   (admin/admin par défaut)
+#
+# ⚠ RAM : la stack Wazuh ajoutée demande 8–12 Go. app+prometheus+grafana
+#   seuls tournent sur une machine légère.
+# ─────────────────────────────────────────────────────────────
+
+services:
+  # ── Application instrumentée (rôle A) ──────────────────────
+  supportdesk:
+    build: ./app
+    image: sentinel-supportdesk:latest
+    environment:
+      - PORT=3000
+      - LOG_FILE=${LOG_FILE:-/var/log/sentinel/app.log}
+      - SESSION_SECRET=${SESSION_SECRET:-dev-secret-change-in-prod}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    volumes:
+      - app_logs:/var/log/sentinel      # log partagé avec Wazuh (B)
+    networks:
+      - sentinel-net
+    restart: unless-stopped
+    healthcheck:
+      # /login répond 200 sans session -> bon indicateur de vie.
+      # À basculer sur /metrics une fois l'endpoint fourni par A.
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000/login"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # ── Collecte des métriques (rôle C) ────────────────────────
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    networks:
+      - sentinel-net
+    restart: unless-stopped
+    depends_on:
+      supportdesk:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:9090/-/healthy"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ── Visualisation (rôle C) ─────────────────────────────────
+  grafana:
+    image: grafana/grafana:11.2.0
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "${GRAFANA_PORT:-3001}:3000"    # 3001 hôte pour éviter le conflit avec l'app
+    networks:
+      - sentinel-net
+    restart: unless-stopped
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # ── Wazuh (rôle B) — À INTÉGRER ────────────────────────────
+  # Les 3 services Wazuh (manager, indexer, dashboard) seront ajoutés ici par B.
+  # Points d'intégration déjà prévus côté C :
+  #   - réseau commun : sentinel-net (ci-dessous)
+  #   - log applicatif partagé : volume app_logs, monté dans wazuh.manager
+  #     sur /var/log/sentinel/app.log puis déclaré en <localfile> (ossec.conf).
+  #
+  # wazuh.manager:
+  #   image: wazuh/wazuh-manager:4.9.0
+  #   volumes:
+  #     - app_logs:/var/log/sentinel:ro
+  #     - ./wazuh/config/ossec.conf:/wazuh-config-mount/etc/ossec.conf
+  #     - ./wazuh/rules/local_rules.xml:/wazuh-config-mount/etc/rules/local_rules.xml
+  #     - ./wazuh/decoders/local_decoder.xml:/wazuh-config-mount/etc/decoders/local_decoder.xml
+  #   networks: [sentinel-net]
+  #
+  # wazuh.indexer:   ...
+  # wazuh.dashboard: ...
+
+networks:
+  sentinel-net:
+    driver: bridge
+
+volumes:
+  app_logs:          # log applicatif partagé app <-> wazuh
+  prometheus_data:
+  grafana_data:

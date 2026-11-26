@@ -1,0 +1,27 @@
+# dependances node (reinstallees par npm / docker)
+node_modules/
+
+# base sqlite generee au demarrage
+*.db
+
+# logs generes en local
+logs/
+*.log
+
+
+# secrets (on commit seulement .env.example)
+.env
+
+# fichiers de test curl
+cookies.txt
+
+# wordlists volumineuses (red team) -- ne committer que de petites listes de test
+attacks/scripts/wordlists/
+
+# donnees runtime du monitoring (si montees en local)
+monitoring/**/data/
+
+# sorties de tests de charge k6
+*.k6-summary.json
+
+wazuh-docker/**/wazuh_indexer_ssl_certs/

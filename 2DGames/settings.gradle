@@ -1,0 +1,3 @@
+rootProject.name = 'last-outpost'
+
+include 'core', 'lwjgl3'

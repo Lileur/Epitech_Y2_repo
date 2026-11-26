@@ -1,0 +1,49 @@
+{
+  "name": "LDtk Survivor Complete Pack",
+  "version": 1,
+  "gridSize": 16,
+  "contents": {
+    "environment": {
+      "folder": "environment",
+      "vegetationAtlas": "environment/vegetation_atlas.png",
+      "propsAtlas": "environment/props_atlas.png",
+      "treesAtlas": "environment/all_trees_atlas.png",
+      "itemsAtlas": "environment/all_items_atlas.png",
+      "vegetationCount": 16,
+      "propsCount": 20
+    },
+    "player": {
+      "folder": "player",
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "directions": ["down", "left", "right", "up"],
+      "animations": ["idle", "walk", "interact", "melee", "hurt", "death"]
+    },
+    "fences": {
+      "folder": "fences",
+      "variant": "reference_fitted_v4",
+      "moduleCount": 29,
+      "manifest": "metadata/fences_manifest.json"
+    },
+    "weapons": {
+      "folder": "weapons",
+      "meleeAtlas": "weapons/melee_weapons_atlas.png",
+      "rangedAtlas": "weapons/ranged_weapons_atlas.png",
+      "meleeCount": 12,
+      "rangedCount": 12
+    },
+    "menu": {
+      "folder": "menu",
+      "background": "menu/menu_background_1280x720.png",
+      "buttonAtlas": "menu/menu_buttons_atlas.png",
+      "buttonWidth": 256,
+      "buttonHeight": 48,
+      "states": ["normal", "hover", "pressed", "disabled"]
+    }
+  },
+  "sourceManifests": [
+    "metadata/environment_player_manifest.json",
+    "metadata/weapons_menu_manifest.json",
+    "metadata/fences_manifest.json"
+  ]
+}

@@ -1,0 +1,29 @@
+# Prometheus - configuration de scrape (rôle C)
+# Récupère /metrics exposé par l'application SupportDesk (rôle A).
+#
+# NOTE DEPENDANCE : l'endpoint /metrics est fourni par A (prom-client).
+# Tant qu'il n'existe pas, la target "sentinel-app" apparaîtra DOWN dans
+# Status > Targets. C'est normal. Les noms de métriques attendus sont ceux
+# fixés dans CONTRACT.md : auth_attempts_total, http_requests_total,
+# http_request_duration_seconds.
+
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  evaluation_interval: 15s
+  external_labels:
+    project: sentinel-x
+
+scrape_configs:
+  # L'application instrumentée
+  - job_name: sentinel-app
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['supportdesk:3000']   # nom du service Docker, PAS localhost
+        labels:
+          service: supportdesk
+
+  # Prometheus se surveille lui-même (utile pour vérifier que le scrape tourne)
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']

@@ -1,0 +1,428 @@
+{
+  "format": "LDtk-compatible weapons and menu asset pack",
+  "version": 1,
+  "gridSize": 16,
+  "weapons": {
+    "melee": {
+      "image": "weapons/melee_weapons_atlas.png",
+      "gridSize": 16,
+      "assets": [
+        {
+          "name": "combat_knife",
+          "x": 0,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "name": "machete",
+          "x": 48,
+          "y": 0,
+          "w": 48,
+          "h": 32
+        },
+        {
+          "name": "baseball_bat",
+          "x": 112,
+          "y": 0,
+          "w": 48,
+          "h": 32
+        },
+        {
+          "name": "nailed_bat",
+          "x": 176,
+          "y": 0,
+          "w": 48,
+          "h": 32
+        },
+        {
+          "name": "crowbar",
+          "x": 0,
+          "y": 48,
+          "w": 48,
+          "h": 32
+        },
+        {
+          "name": "wood_axe",
+          "x": 64,
+          "y": 48,
+          "w": 48,
+          "h": 32
+        },
+        {
+          "name": "fire_axe",
+          "x": 128,
+          "y": 48,
+          "w": 48,
+          "h": 32
+        },
+        {
+          "name": "claw_hammer",
+          "x": 192,
+          "y": 48,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "name": "sledgehammer",
+          "x": 0,
+          "y": 96,
+          "w": 48,
+          "h": 32
+        },
+        {
+          "name": "shovel",
+          "x": 64,
+          "y": 96,
+          "w": 48,
+          "h": 32
+        },
+        {
+          "name": "pipe_wrench",
+          "x": 128,
+          "y": 96,
+          "w": 48,
+          "h": 32
+        },
+        {
+          "name": "improvised_spear",
+          "x": 192,
+          "y": 96,
+          "w": 64,
+          "h": 32
+        }
+      ]
+    },
+    "ranged": {
+      "image": "weapons/ranged_weapons_atlas.png",
+      "gridSize": 16,
+      "assets": [
+        {
+          "name": "pistol",
+          "x": 0,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "name": "revolver",
+          "x": 48,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "name": "smg",
+          "x": 96,
+          "y": 0,
+          "w": 48,
+          "h": 32
+        },
+        {
+          "name": "pump_shotgun",
+          "x": 160,
+          "y": 0,
+          "w": 64,
+          "h": 32
+        },
+        {
+          "name": "double_barrel_shotgun",
+          "x": 0,
+          "y": 48,
+          "w": 64,
+          "h": 32
+        },
+        {
+          "name": "assault_rifle",
+          "x": 80,
+          "y": 48,
+          "w": 64,
+          "h": 32
+        },
+        {
+          "name": "hunting_rifle",
+          "x": 160,
+          "y": 48,
+          "w": 64,
+          "h": 32
+        },
+        {
+          "name": "sniper_rifle",
+          "x": 0,
+          "y": 96,
+          "w": 64,
+          "h": 32
+        },
+        {
+          "name": "crossbow",
+          "x": 80,
+          "y": 96,
+          "w": 48,
+          "h": 32
+        },
+        {
+          "name": "survival_bow",
+          "x": 144,
+          "y": 96,
+          "w": 48,
+          "h": 32
+        },
+        {
+          "name": "frag_grenade",
+          "x": 208,
+          "y": 96,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "name": "molotov",
+          "x": 0,
+          "y": 144,
+          "w": 32,
+          "h": 32
+        }
+      ]
+    }
+  },
+  "menu": {
+    "background": "menu/menu_background_1280x720.png",
+    "buttonAtlas": "menu/menu_buttons_atlas.png",
+    "buttonSize": {
+      "w": 256,
+      "h": 48
+    },
+    "states": [
+      "normal",
+      "hover",
+      "pressed",
+      "disabled"
+    ],
+    "buttons": [
+      {
+        "label": "PLAY",
+        "state": "normal",
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "PLAY",
+        "state": "hover",
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "PLAY",
+        "state": "pressed",
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "PLAY",
+        "state": "disabled",
+        "x": 768,
+        "y": 0,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "CONTINUE",
+        "state": "normal",
+        "x": 0,
+        "y": 48,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "CONTINUE",
+        "state": "hover",
+        "x": 256,
+        "y": 48,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "CONTINUE",
+        "state": "pressed",
+        "x": 512,
+        "y": 48,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "CONTINUE",
+        "state": "disabled",
+        "x": 768,
+        "y": 48,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "LOAD GAME",
+        "state": "normal",
+        "x": 0,
+        "y": 96,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "LOAD GAME",
+        "state": "hover",
+        "x": 256,
+        "y": 96,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "LOAD GAME",
+        "state": "pressed",
+        "x": 512,
+        "y": 96,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "LOAD GAME",
+        "state": "disabled",
+        "x": 768,
+        "y": 96,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "NEW GAME",
+        "state": "normal",
+        "x": 0,
+        "y": 144,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "NEW GAME",
+        "state": "hover",
+        "x": 256,
+        "y": 144,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "NEW GAME",
+        "state": "pressed",
+        "x": 512,
+        "y": 144,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "NEW GAME",
+        "state": "disabled",
+        "x": 768,
+        "y": 144,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "SETTINGS",
+        "state": "normal",
+        "x": 0,
+        "y": 192,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "SETTINGS",
+        "state": "hover",
+        "x": 256,
+        "y": 192,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "SETTINGS",
+        "state": "pressed",
+        "x": 512,
+        "y": 192,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "SETTINGS",
+        "state": "disabled",
+        "x": 768,
+        "y": 192,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "CREDITS",
+        "state": "normal",
+        "x": 0,
+        "y": 240,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "CREDITS",
+        "state": "hover",
+        "x": 256,
+        "y": 240,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "CREDITS",
+        "state": "pressed",
+        "x": 512,
+        "y": 240,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "CREDITS",
+        "state": "disabled",
+        "x": 768,
+        "y": 240,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "EXIT",
+        "state": "normal",
+        "x": 0,
+        "y": 288,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "EXIT",
+        "state": "hover",
+        "x": 256,
+        "y": 288,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "EXIT",
+        "state": "pressed",
+        "x": 512,
+        "y": 288,
+        "w": 256,
+        "h": 48
+      },
+      {
+        "label": "EXIT",
+        "state": "disabled",
+        "x": 768,
+        "y": 288,
+        "w": 256,
+        "h": 48
+      }
+    ],
+    "elementsFolder": "menu/elements"
+  }
+}

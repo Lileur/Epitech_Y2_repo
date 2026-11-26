@@ -1,0 +1,47 @@
+<group name="sentinel,">
+
+  <!-- Brute force : événement singulier -->
+  <rule id="100100" level="3">
+    <if_sid>86600</if_sid>
+    <field name="event_type">^auth_failure$</field>
+    <description>Sentinel: échec d'authentification</description>
+  </rule>
+
+  <!-- Brute force : événement multiple (8 échecs en 60 s depuis la même IP) -->
+  <rule id="100101" level="10" frequency="8" timeframe="60">
+    <if_matched_sid>100100</if_matched_sid>
+    <same_field>source_ip</same_field>
+    <description>Sentinel: brute force (8 échecs en 60 s depuis la même IP)</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+  </rule>
+
+    <!-- Injection SQL / path traversal dans la query -->
+  <rule id="100200" level="12">
+    <if_sid>86600</if_sid>
+    <field name="query" type="pcre2">(?i)(union\s+select|'\s*or\s+'?1'?\s*=|sleep\s*\(|\.\./)</field>
+    <description>Sentinel: payload d'injection détecté dans la query</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
+    <!-- Scan : événement singulier -->
+  <rule id="100300" level="3">
+    <if_sid>86600</if_sid>
+    <field name="event_type">^not_found$</field>
+    <description>Sentinel: ressource introuvable</description>
+  </rule>
+
+  <!-- Scan : événement multiple (20 x 404 en 30 s depuis la même IP) -->
+  <rule id="100301" level="8" frequency="20" timeframe="30">
+    <if_matched_sid>100300</if_matched_sid>
+    <same_field>source_ip</same_field>
+    <description>Sentinel: énumération de chemins (20 x 404 en 30 s)</description>
+    <mitre>
+      <id>T1595.003</id>
+    </mitre>
+  </rule>
+
+</group>

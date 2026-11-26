@@ -1,0 +1,16 @@
+# Échantillon credential stuffing (test local uniquement)
+# Format : email:password  — simule une liste "fuitée" rejouée.
+# Comptes seedés + mots de passe majoritairement faux (1 valide en fin de liste).
+jdupont@supportdesk.local:password123
+mmartin@supportdesk.local:Summer2024
+kwhite@supportdesk.local:azerty
+rlee@supportdesk.local:123456
+aperez@supportdesk.local:letmein
+sbrown@supportdesk.local:qwerty
+nlindqvist@supportdesk.local:Welcome1
+helpdesk@supportdesk.local:changeme
+admin@supportdesk.local:admin
+unknown1@supportdesk.local:test
+unknown2@supportdesk.local:test
+# couple valide volontaire (déclenche un auth_success -> scénario "succès après rafale")
+jdupont@supportdesk.local:User_123

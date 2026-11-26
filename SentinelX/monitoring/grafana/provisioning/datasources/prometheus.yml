@@ -1,0 +1,12 @@
+# Datasource Grafana provisionnée (rôle C)
+# Grafana est prêt sans aucun clic : la datasource Prometheus est déclarée ici.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus              # uid stable référencé par le dashboard provisionné
+    access: proxy
+    url: http://prometheus:9090   # nom du service Docker
+    isDefault: true
+    editable: false

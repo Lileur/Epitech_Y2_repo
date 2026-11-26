@@ -1,0 +1,30 @@
+{
+  "format": "LDtk-compatible animated zombie",
+  "version": 1,
+  "frameWidth": 32,
+  "frameHeight": 48,
+  "directionRowOrder": ["down", "left", "right", "up"],
+  "animations": [
+    {
+      "name": "walk",
+      "image": "zombie_walk.png",
+      "framesPerDirection": 6,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "name": "attack",
+      "image": "zombie_attack.png",
+      "framesPerDirection": 4,
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "name": "death",
+      "image": "zombie_death.png",
+      "framesPerDirection": 6,
+      "fps": 8,
+      "loop": false
+    }
+  ]
+}
